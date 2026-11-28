@@ -31,17 +31,33 @@ const MEDI_CAL_CSV =
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",");
 const enabled = (key: string) => !only || only.includes(key);
 
-/** "First [Middle] Last, LMFT" -> family/given search params; null if the name can't be split. */
-function nameQuery(name: string): string | null {
+/**
+ * "First [Middle] Last, LMFT" -> family/given search params, last word first, then longer
+ * surnames such as "De La Cruz" or "Garcia Lopez". Empty if the name can't be split.
+ */
+function nameQueries(name: string): string[] {
   const parts = name.split(",")[0].trim().split(/\s+/).filter((p) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(p));
-  if (parts.length < 2) return null;
-  return `family=${encodeURIComponent(parts[parts.length - 1])}&given=${encodeURIComponent(parts[0])}`;
+  const given = encodeURIComponent(parts[0] ?? "");
+  const queries: string[] = [];
+  for (let start = parts.length - 1; start >= 1; start--) {
+    queries.push(`family=${encodeURIComponent(parts.slice(start).join(" "))}&given=${given}`);
+  }
+  return queries;
 }
 
 /** true = listed, false = not listed, null = request failed */
 async function listedInFhir(src: FhirSource, c: { npi: string; name: string }): Promise<boolean | null> {
-  const query = src.byName ? nameQuery(c.name) : `identifier=${encodeURIComponent(`${NPI_SYSTEM}|${c.npi}`)}`;
-  if (!query) return false;
+  const queries = src.byName ? nameQueries(c.name) : [`identifier=${encodeURIComponent(`${NPI_SYSTEM}|${c.npi}`)}`];
+  let failed = false;
+  for (const query of queries) {
+    const found = await searchFhir(src, query, c.npi);
+    if (found) return true;
+    if (found === null) failed = true;
+  }
+  return failed ? null : false;
+}
+
+async function searchFhir(src: FhirSource, query: string, npi: string): Promise<boolean | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       let url: string | undefined = `${src.base}/Practitioner?${query}&_count=${src.byName ? 100 : 5}`;
@@ -51,7 +67,7 @@ async function listedInFhir(src: FhirSource, c: { npi: string; name: string }): 
         const bundle: any = await res.json();
         // Only count an exact NPI match, in case a server ignores the identifier filter.
         const found = (bundle.entry ?? []).some((e: any) =>
-          (e.resource?.identifier ?? []).some((i: any) => i.value === c.npi && (i.system ?? "").toLowerCase().includes("npi")),
+          (e.resource?.identifier ?? []).some((i: any) => i.value === npi && (i.system ?? "").toLowerCase().includes("npi")),
         );
         if (found) return true;
         url = src.byName ? bundle.link?.find((l: any) => l.relation === "next")?.url : undefined;
