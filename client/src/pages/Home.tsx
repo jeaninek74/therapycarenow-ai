@@ -72,9 +72,7 @@ export default function Home() {
                 Find a Provider
               </Link>
             </div>
-          </div>
-          <aside className="w-full flex flex-col gap-6">
-            <div className="bg-destructive/8 border border-destructive/20 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="bg-destructive/8 border border-destructive/20 rounded-2xl p-5 mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex-1">
                 <p className="font-semibold text-foreground mb-1">In immediate danger?</p>
                 <p className="text-sm text-muted-foreground">
@@ -88,6 +86,8 @@ export default function Home() {
                 Call 988
               </a>
             </div>
+          </div>
+          <aside className="w-full flex flex-col gap-6">
             <div id="demo-video" className="scroll-mt-20">
               <h2 className="text-xl font-bold text-foreground mb-2">Watch a quick demo</h2>
               <p className="text-sm text-muted-foreground mb-4">
