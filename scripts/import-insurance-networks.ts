@@ -15,12 +15,13 @@ import { providerInsurance, providers } from "../drizzle/schema";
 const NPI_SYSTEM = "http://hl7.org/fhir/sid/us-npi";
 const SOURCE_PREFIX = "Source: ";
 
-type FhirSource = { key: string; insuranceName: string; label: string; base: string };
+/** `byName`: the server can't search Practitioner by identifier, so search by name and match the NPI in the results. */
+type FhirSource = { key: string; insuranceName: string; label: string; base: string; byName?: boolean };
 const FHIR_SOURCES: FhirSource[] = [
   { key: "kaiser", insuranceName: "Kaiser Permanente", label: "Kaiser Permanente public provider directory", base: "https://kpx-service-bus.kp.org/service/hp/mhpo/healthplanproviderv1rc" },
   { key: "la-care", insuranceName: "L.A. Care Health Plan", label: "L.A. Care public provider directory", base: "https://us107.ir4.edifecscloud.com/lac/fhir/pd/R4" },
   { key: "iehp", insuranceName: "Inland Empire Health Plan (IEHP)", label: "IEHP public provider directory", base: "https://fhir.iehp.org/provider-directory" },
-  { key: "cigna", insuranceName: "Cigna", label: "Cigna public provider directory", base: "https://fhir.cigna.com/ProviderDirectory/v1" },
+  { key: "cigna", insuranceName: "Cigna", label: "Cigna public provider directory", base: "https://fhir.cigna.com/ProviderDirectory/v1", byName: true },
   { key: "uhc", insuranceName: "UnitedHealthcare", label: "UnitedHealthcare (Optum) public provider directory", base: "https://flex.optum.com/fhirpublic/R4" },
   { key: "blue-shield", insuranceName: "Blue Shield of California", label: "Blue Shield of California public provider directory", base: "https://api.blueshieldca.com/bsc/fhir/fhir-server/api/v4/cloud/provider-directory" },
 ];
@@ -30,20 +31,48 @@ const MEDI_CAL_CSV =
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",");
 const enabled = (key: string) => !only || only.includes(key);
 
+/**
+ * "First [Middle] Last, LMFT" -> family/given search params, last word first, then longer
+ * surnames such as "De La Cruz" or "Garcia Lopez". Empty if the name can't be split.
+ */
+function nameQueries(name: string): string[] {
+  const parts = name.split(",")[0].trim().split(/\s+/).filter((p) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(p));
+  const given = encodeURIComponent(parts[0] ?? "");
+  const queries: string[] = [];
+  for (let start = parts.length - 1; start >= 1; start--) {
+    queries.push(`family=${encodeURIComponent(parts.slice(start).join(" "))}&given=${given}`);
+  }
+  return queries;
+}
+
 /** true = listed, false = not listed, null = request failed */
-async function listedInFhir(base: string, npi: string): Promise<boolean | null> {
+async function listedInFhir(src: FhirSource, c: { npi: string; name: string }): Promise<boolean | null> {
+  const queries = src.byName ? nameQueries(c.name) : [`identifier=${encodeURIComponent(`${NPI_SYSTEM}|${c.npi}`)}`];
+  let failed = false;
+  for (const query of queries) {
+    const found = await searchFhir(src, query, c.npi);
+    if (found) return true;
+    if (found === null) failed = true;
+  }
+  return failed ? null : false;
+}
+
+async function searchFhir(src: FhirSource, query: string, npi: string): Promise<boolean | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const res = await fetch(`${base}/Practitioner?identifier=${encodeURIComponent(`${NPI_SYSTEM}|${npi}`)}&_count=5`, {
-        headers: { Accept: "application/fhir+json" },
-        signal: AbortSignal.timeout(60_000),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      const bundle: any = await res.json();
-      // Only count an exact NPI match, in case a server ignores the identifier filter.
-      return (bundle.entry ?? []).some((e: any) =>
-        (e.resource?.identifier ?? []).some((i: any) => i.value === npi && (i.system ?? "").toLowerCase().includes("npi")),
-      );
+      let url: string | undefined = `${src.base}/Practitioner?${query}&_count=${src.byName ? 100 : 5}`;
+      for (let page = 0; url && page < 5; page++) {
+        const res = await fetch(url, { headers: { Accept: "application/fhir+json" }, signal: AbortSignal.timeout(60_000) });
+        if (!res.ok) throw new Error(String(res.status));
+        const bundle: any = await res.json();
+        // Only count an exact NPI match, in case a server ignores the identifier filter.
+        const found = (bundle.entry ?? []).some((e: any) =>
+          (e.resource?.identifier ?? []).some((i: any) => i.value === npi && (i.system ?? "").toLowerCase().includes("npi")),
+        );
+        if (found) return true;
+        url = src.byName ? bundle.link?.find((l: any) => l.relation === "next")?.url : undefined;
+      }
+      return false;
     } catch {
       await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
     }
@@ -86,8 +115,8 @@ async function mediCalNpis(): Promise<Set<string>> {
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
   let db = drizzle(process.env.DATABASE_URL);
-  const rows = await db.select({ id: providers.id, npi: providers.npiNumber }).from(providers).where(isNotNull(providers.npiNumber));
-  const clinicians = rows.filter((r): r is { id: number; npi: string } => !!r.npi);
+  const rows = await db.select({ id: providers.id, npi: providers.npiNumber, name: providers.name }).from(providers).where(isNotNull(providers.npiNumber));
+  const clinicians = rows.filter((r): r is { id: number; npi: string; name: string } => !!r.npi);
   console.log(`${clinicians.length} NPI-verified clinicians`);
 
   /** Replaces this source's matches for the clinicians that were checked (all of them when `checked` is omitted). */
@@ -129,7 +158,7 @@ async function main() {
   }
 
   for (const src of FHIR_SOURCES.filter((s) => enabled(s.key))) {
-    const results = await mapLimit(clinicians, 8, (c) => listedInFhir(src.base, c.npi));
+    const results = await mapLimit(clinicians, 8, (c) => listedInFhir(src, c));
     const failed = results.filter((r) => r === null).length;
     if (failed > clinicians.length * 0.2) {
       console.warn(`${src.insuranceName}: ${failed} lookups failed; keeping existing data. Rerun with --only=${src.key}.`);
