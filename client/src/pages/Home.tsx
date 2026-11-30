@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { SOCAL_COUNTIES } from "@shared/region";
 import { Heart, Phone, Search, Briefcase, BookOpen, Shield, Check, Brain, UserCheck, FlaskConical, ArrowRight, Stethoscope, Play, Star, Quote, Users, Flag, Building2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import NavBar from "@/components/NavBar";
+import NavBar, { RESOURCE_LINKS } from "@/components/NavBar";
 
 export default function Home() {
   useEffect(() => {
@@ -72,9 +72,7 @@ export default function Home() {
                 Find a Provider
               </Link>
             </div>
-          </div>
-          <aside className="w-full flex flex-col gap-6">
-            <div className="bg-destructive/8 border border-destructive/20 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="bg-destructive/8 border border-destructive/20 rounded-2xl p-5 mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex-1">
                 <p className="font-semibold text-foreground mb-1">In immediate danger?</p>
                 <p className="text-sm text-muted-foreground">
@@ -88,6 +86,8 @@ export default function Home() {
                 Call 988
               </a>
             </div>
+          </div>
+          <aside className="w-full flex flex-col gap-6">
             <div id="demo-video" className="scroll-mt-20">
               <h2 className="text-xl font-bold text-foreground mb-2">Watch a quick demo</h2>
               <p className="text-sm text-muted-foreground mb-4">
@@ -103,6 +103,21 @@ export default function Home() {
                   className="w-full h-auto block"
                   aria-label="TherapyCareNow demo"
                 />
+              </div>
+            </div>
+            <div className="bg-card/80 border border-border rounded-2xl p-5">
+              <h2 className="font-semibold text-foreground mb-3">More ways to find help</h2>
+              <div className="grid sm:grid-cols-2 gap-2">
+                {RESOURCE_LINKS.map(({ href, label, icon: Icon, tint }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="flex items-center gap-3 rounded-xl border border-border p-2.5 transition-colors hover:border-primary/40 hover:bg-primary/5"
+                  >
+                    <span className={`w-8 h-8 rounded-lg ${tint} flex items-center justify-center flex-shrink-0`}><Icon className="w-4 h-4" /></span>
+                    <span className="text-sm font-medium text-foreground leading-snug">{label}</span>
+                  </Link>
+                ))}
               </div>
             </div>
           </aside>

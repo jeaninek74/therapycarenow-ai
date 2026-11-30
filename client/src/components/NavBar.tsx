@@ -35,7 +35,7 @@ const PROVIDER_TYPES = [
   },
 ];
 
-const RESOURCE_LINKS = [
+export const RESOURCE_LINKS = [
   { href: "/free-resources", label: "Free and Low-Cost Help", description: "Clinics, hotlines and sliding-scale care", icon: HandHeart, tint: "bg-emerald-100 text-emerald-700" },
   { href: "/group-therapy", label: "Group Therapy", description: "Support groups near you or online", icon: Users, tint: "bg-sky-100 text-sky-700" },
   { href: "/veterans", label: "Veterans", description: "VA clinics, Vet Centers and crisis support", icon: Medal, tint: "bg-amber-100 text-amber-700" },
