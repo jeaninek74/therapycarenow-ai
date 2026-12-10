@@ -1585,7 +1585,7 @@ export const HOSPITAL_PROGRAMS: Program[] = [
   {
     name: "Scripps Mercy Hospital",
     description: "State-licensed psychiatric unit of a general hospital with 36 acute psychiatric beds for inpatient mental health care.",
-    phone: "619-000-0000",
+    phone: "619-294-8111",
     address: "4077 5th Ave, San Diego, CA 92103",
     counties: ["san-diego"],
     cost: "Varies by insurance",

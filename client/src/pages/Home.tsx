@@ -421,10 +421,6 @@ export default function Home() {
             <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-foreground transition-colors">Terms of Use</Link>
             <Link href="/settings" className="hover:text-foreground transition-colors">Settings</Link>
-            <span className="text-border">|</span>
-            <Link href="/disclosures#data-risk" className="hover:text-foreground transition-colors">Data Risk Disclosure</Link>
-            <Link href="/disclosures#privacy-risk" className="hover:text-foreground transition-colors">Privacy Risk Disclosure</Link>
-            <Link href="/disclosures#misrepresentation" className="hover:text-foreground transition-colors">Misrepresentation Risk</Link>
           </div>
         </div>
       </footer>
