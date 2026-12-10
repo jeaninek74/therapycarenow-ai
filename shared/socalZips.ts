@@ -15,3 +15,8 @@ export function milesBetweenZips(from: string | null | undefined, to: string | n
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
   return 3958.8 * 2 * Math.asin(Math.sqrt(h));
 }
+
+/** ZIP codes whose centroid is within the given number of miles of `from`. */
+export function zipsWithinMiles(from: string, miles: number): string[] {
+  return Object.keys(SOCAL_ZIP_CENTROIDS).filter((z) => (milesBetweenZips(from, z) ?? Infinity) <= miles);
+}
