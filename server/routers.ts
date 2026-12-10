@@ -167,19 +167,24 @@ const providerRouter = router({
       const fetchMatching = async (zipCodes?: string[]) =>
         (await searchProviders({ ...rest, stateCode: SERVICE_STATE_CODE, zipCodes, ...(category || zip ? { limit: 20000, offset: 0 } : { limit, offset: start }) })).filter(matchesCategory);
       let results: Awaited<ReturnType<typeof fetchMatching>> | undefined;
+      let nearby: Awaited<ReturnType<typeof fetchMatching>> = [];
       if (zip) {
         // Search outward from the ZIP so the row cap can't drop the nearest providers.
         for (const miles of [2, 5, 10, 25, 50]) {
           const zipCodes = zipsWithinMiles(zip, miles);
           if (!zipCodes.length) continue;
-          const nearby = await fetchMatching(zipCodes);
+          nearby = await fetchMatching(zipCodes);
           if (nearby.length >= start + limit) {
             results = nearby;
             break;
           }
         }
       }
-      results ??= await fetchMatching();
+      if (!results) {
+        // Everyone within 50 miles is in `nearby`; the capped region-wide rows only add farther providers.
+        const nearbyIds = new Set(nearby.map(p => p.id));
+        results = [...nearby, ...(await fetchMatching()).filter(p => !nearbyIds.has(p.id))];
+      }
       const distance = (p: { zipCode?: string | null }) => (zip ? milesBetweenZips(zip, p.zipCode) ?? 1e9 : 0);
       return results
         .sort((a, b) => distance(a) - distance(b))
