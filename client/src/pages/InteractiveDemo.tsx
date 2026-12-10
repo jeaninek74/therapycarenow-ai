@@ -318,7 +318,6 @@ function DirectoryVisual({ content }: { content: any }) {
         <div key={i} className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
           <div className="flex items-center justify-between mb-1">
             <span className="text-white font-medium text-sm">{s.name}</span>
-            <Badge className="bg-white/20 text-white border-0 text-xs">{s.cityCount} cities</Badge>
           </div>
           <div className="flex flex-wrap gap-1">
             {s.cities.map((c: string, j: number) => (

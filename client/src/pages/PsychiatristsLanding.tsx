@@ -14,7 +14,7 @@ export default function PsychiatristsLanding() {
   const [selectedState, setSelectedState] = useState<string | null>(null);
   const [stateSearch, setStateSearch] = useState("");
 
-  const { countyMap, isLoading } = useCountyDirectory();
+  const { isLoading } = useCountyDirectory();
   const { data: categoryCounts } = trpc.providers.getCategoryCounts.useQuery();
 
 
@@ -197,7 +197,7 @@ export default function PsychiatristsLanding() {
             <div>
               <h2 className="text-2xl font-bold text-foreground mb-1">Find Psychiatrists by County</h2>
               <p className="text-muted-foreground text-sm">
-                {categoryCounts ? `${categoryCounts.psychiatrists.toLocaleString()}+ ` : ""}psychiatrists across Southern California
+                Licensed psychiatrists in all eight Southern California counties
               </p>
             </div>
             <div className="relative max-w-xs w-full">
@@ -219,23 +219,19 @@ export default function PsychiatristsLanding() {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
               {filteredStates.map((state) => {
-                const count = countyMap.get(state.slug)?.psychiatrists ?? 0;
                 return (
                   <button
                     key={state.slug}
                     onClick={() => goSearch(state.slug)}
                     className="group bg-card border border-border rounded-xl p-4 text-left hover:border-[oklch(0.55_0.18_30)]/50 hover:shadow-md transition-all"
                   >
-                    <div className="flex items-start justify-between mb-2">
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[oklch(0.55_0.18_30)]/10 text-[oklch(0.45_0.18_30)]">
-                        {state.cities.length} cities
-                      </span>
+                    <div className="flex items-start justify-end mb-2">
                       <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-[oklch(0.55_0.18_30)] transition-colors" />
                     </div>
                     <p className="font-medium text-foreground text-sm leading-tight mb-1">{state.name}</p>
                     <p className="text-xs text-muted-foreground flex items-center gap-1">
                       <Users className="w-3 h-3" />
-                      {count > 0 ? `${count.toLocaleString()} psychiatrists` : "Browse psychiatrists"}
+                      Browse psychiatrists
                     </p>
                   </button>
                 );

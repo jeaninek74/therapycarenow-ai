@@ -169,7 +169,6 @@ export default function TherapistDirectory() {
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                   {filteredStates.map((county) => {
-                    const count = getCountForCategory(county.slug, activeCategory);
                     return (
                       <button
                         key={county.slug}
@@ -222,11 +221,10 @@ export default function TherapistDirectory() {
                   <h1 className="text-3xl font-bold text-foreground">{countyName}</h1>
                 </div>
 
-                {/* Per-category counts for this county */}
+                {/* Provider type tabs for this county */}
                 <div className="flex flex-wrap gap-3 mb-4">
                   {CATEGORIES.map((cat) => {
                     const m = CATEGORY_META[cat];
-                    const cnt = getCountForCategory(selectedState, cat);
                     const isActive = activeCategory === cat;
                     return (
                       <button
@@ -239,7 +237,7 @@ export default function TherapistDirectory() {
                         }`}
                       >
                         {m.icon}
-                        <span>{cnt.toLocaleString()} {m.plural}</span>
+                        <span>{m.plural}</span>
                       </button>
                     );
                   })}
@@ -286,7 +284,6 @@ export default function TherapistDirectory() {
                     {cities
                       .filter(city => getCityCountForCategory(city, activeCategory) > 0)
                       .map((city) => {
-                        const cityCount = getCityCountForCategory(city, activeCategory);
                         return (
                           <Link
                             key={city.city}
@@ -304,27 +301,6 @@ export default function TherapistDirectory() {
                               <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
                             </div>
                             <p className="font-medium text-foreground text-sm">{city.city}</p>
-                            <p className="text-xs text-muted-foreground mt-0.5">
-                              {cityCount.toLocaleString()} {meta.plural.toLowerCase()}
-                            </p>
-                            {/* Mini breakdown */}
-                            <div className="flex gap-1.5 mt-2 flex-wrap">
-                              {city.therapists > 0 && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[oklch(0.55_0.18_200)]/10 text-[oklch(0.45_0.18_200)]">
-                                  {city.therapists} therapists
-                                </span>
-                              )}
-                              {city.psychiatrists > 0 && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[oklch(0.55_0.18_30)]/10 text-[oklch(0.45_0.18_30)]">
-                                  {city.psychiatrists} psychiatrists
-                                </span>
-                              )}
-                              {city.psychologists > 0 && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[oklch(0.55_0.18_280)]/10 text-[oklch(0.45_0.18_280)]">
-                                  {city.psychologists} psychologists
-                                </span>
-                              )}
-                            </div>
                           </Link>
                         );
                       })}
