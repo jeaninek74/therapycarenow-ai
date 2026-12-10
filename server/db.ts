@@ -224,6 +224,7 @@ export async function searchProviders(params: {
   insurance?: string;
   costTag?: string;
   urgency?: string;
+  zipCodes?: string[];
   limit?: number;
   offset?: number;
 }) {
@@ -243,6 +244,9 @@ export async function searchProviders(params: {
   }
   if (params.city) {
     conditions.push(like(providers.city, `%${params.city}%`));
+  }
+  if (params.zipCodes?.length) {
+    conditions.push(inArray(providers.zipCode, params.zipCodes));
   }
   if (params.telehealth === true) {
     conditions.push(eq(providers.telehealthAvailable, true));

@@ -35,7 +35,7 @@ export default function TermsOfService() {
               <div>
                 <p className="font-semibold text-amber-900 text-sm">Not a Medical Service — Critical Disclaimer</p>
                 <p className="text-amber-800 text-sm mt-1">
-                  TherapyCareNow is an <strong>informational and referral platform only</strong>. It is not a licensed healthcare provider, does not provide medical advice, diagnosis, or treatment, and does not establish a patient-provider relationship. The assistant on this platform is a general wellness tool and is <strong>not a substitute for professional mental health care</strong>. If you are experiencing a mental health emergency, call <strong>911</strong> or the <strong>988 Suicide and Crisis Lifeline</strong> immediately.
+                  TherapyCareNow is an <strong>informational and referral platform only</strong>. It is not a licensed healthcare provider, does not provide medical advice, diagnosis, or treatment, and does not establish a patient-provider relationship. It is <strong>not a substitute for professional mental health care</strong>. If you are experiencing a mental health emergency, call <strong>911</strong> or the <strong>988 Suicide and Crisis Lifeline</strong> immediately.
                 </p>
               </div>
             </div>
@@ -57,7 +57,6 @@ export default function TermsOfService() {
             <ul className="space-y-1 list-disc pl-5">
               <li>A searchable directory of licensed mental health providers (for informational purposes only)</li>
               <li>General mental health resources and crisis hotline information</li>
-              <li>An wellness assistant for general guidance (not clinical advice)</li>
               <li>A triage tool to help users identify appropriate levels of care (not a clinical assessment)</li>
             </ul>
             <p className="mt-3"><strong>The Platform does not provide medical advice, diagnosis, treatment, or therapy.</strong> Provider listings are for informational purposes and do not constitute endorsement or recommendation of any specific provider.</p>
@@ -67,7 +66,7 @@ export default function TermsOfService() {
             <h2 className="text-xl font-semibold text-slate-900 mb-3">3. Provider Directory Disclaimer</h2>
             <p className="mb-3">Regarding provider listings:</p>
             <ul className="space-y-1 list-disc pl-5">
-              <li>Provider information is sourced from public databases (including the NPPES NPI Registry) and provider self-submissions.</li>
+              <li>Provider information is sourced from public databases, including the NPPES NPI Registry and public insurer provider directories.</li>
               <li>We make reasonable efforts to verify provider credentials, but <strong>we do not guarantee the accuracy, completeness, or current validity</strong> of any provider listing.</li>
               <li>Verified badges indicate that NPI verification was completed at the time of verification and do not guarantee current licensure status.</li>
               <li>Users are responsible for independently verifying a provider's credentials, licensure, and suitability before engaging their services.</li>
@@ -76,20 +75,7 @@ export default function TermsOfService() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-slate-900 mb-3">4. Assistant Limitations</h2>
-            <p className="mb-3">The assistant on this Platform:</p>
-            <ul className="space-y-1 list-disc pl-5">
-              <li>Is powered by large language model technology and may produce inaccurate or incomplete responses.</li>
-              <li>Is <strong>not a licensed therapist, counselor, psychologist, or medical professional</strong>.</li>
-              <li>Cannot diagnose mental health conditions or prescribe treatments.</li>
-              <li>Should not be used as a substitute for professional mental health care.</li>
-              <li>Is not monitored in real time by human staff.</li>
-              <li>Is automatically disabled during crisis-level triage outcomes — users in crisis are directed to emergency resources only.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-slate-900 mb-3">5. User Responsibilities</h2>
+            <h2 className="text-xl font-semibold text-slate-900 mb-3">4. User Responsibilities</h2>
             <p className="mb-3">By using the Platform, you agree to:</p>
             <ul className="space-y-1 list-disc pl-5">
               <li>Use the Platform only for lawful purposes.</li>
@@ -100,17 +86,17 @@ export default function TermsOfService() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-slate-900 mb-3">6. Limitation of Liability</h2>
-            <p>To the maximum extent permitted by law, TherapyCareNow and its operators shall not be liable for any direct, indirect, incidental, special, or consequential damages arising from your use of the Platform, including but not limited to: reliance on provider listings, AI assistant responses, triage outcomes, or any interruption of service.</p>
+            <h2 className="text-xl font-semibold text-slate-900 mb-3">5. Limitation of Liability</h2>
+            <p>To the maximum extent permitted by law, TherapyCareNow and its operators shall not be liable for any direct, indirect, incidental, special, or consequential damages arising from your use of the Platform, including but not limited to: reliance on provider listings, triage outcomes, or any interruption of service.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-slate-900 mb-3">8. Governing Law</h2>
+            <h2 className="text-xl font-semibold text-slate-900 mb-3">6. Governing Law</h2>
             <p>These Terms are governed by the laws of the United States. Any disputes arising from these Terms shall be resolved through binding arbitration in accordance with the American Arbitration Association rules.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-slate-900 mb-3">9. Contact</h2>
+            <h2 className="text-xl font-semibold text-slate-900 mb-3">7. Contact</h2>
             <p>For questions about these Terms, contact: <a href="mailto:legal@therapycarenow.com" className="text-teal-600 underline">legal@therapycarenow.com</a></p>
           </section>
         </div>

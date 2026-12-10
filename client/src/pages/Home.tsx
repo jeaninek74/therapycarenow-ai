@@ -265,16 +265,10 @@ export default function Home() {
           <div className="flex-1">
             <h3 className="font-semibold text-foreground mb-1">In immediate danger?</h3>
             <p className="text-muted-foreground text-sm">
-              If you or someone else is in immediate danger, call 911. For mental health crisis support, call or text 988 — free, confidential, 24/7.
+              For mental health crisis support, call or text 988 — free, confidential, 24/7.
             </p>
           </div>
           <div className="flex gap-3 flex-shrink-0">
-            <a
-              href="tel:911"
-              className="bg-destructive text-destructive-foreground font-bold rounded-xl px-5 py-3 text-sm hover:opacity-90 transition-all shadow-sm"
-            >
-              Call 911
-            </a>
             <a
               href="tel:988"
               className="bg-card border-2 border-destructive text-destructive font-bold rounded-xl px-5 py-3 text-sm hover:bg-destructive/5 transition-all"
@@ -427,10 +421,6 @@ export default function Home() {
             <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-foreground transition-colors">Terms of Use</Link>
             <Link href="/settings" className="hover:text-foreground transition-colors">Settings</Link>
-            <span className="text-border">|</span>
-            <Link href="/disclosures#data-risk" className="hover:text-foreground transition-colors">Data Risk Disclosure</Link>
-            <Link href="/disclosures#privacy-risk" className="hover:text-foreground transition-colors">Privacy Risk Disclosure</Link>
-            <Link href="/disclosures#misrepresentation" className="hover:text-foreground transition-colors">Misrepresentation Risk</Link>
           </div>
         </div>
       </footer>

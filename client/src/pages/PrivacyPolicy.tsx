@@ -35,7 +35,7 @@ export default function PrivacyPolicy() {
               <div>
                 <p className="font-semibold text-blue-900 text-sm">Important Notice Regarding Health Information</p>
                 <p className="text-blue-800 text-sm mt-1">
-                  TherapyCareNow is a <strong>mental health resource and referral platform</strong>, not a covered healthcare entity under HIPAA. We do not store, transmit, or process Protected Health Information (PHI) as defined by HIPAA. Any information you share with our assistant is used solely to provide general wellness guidance and is not stored in identifiable form. We strongly encourage you to share sensitive health information only with licensed healthcare providers.
+                  TherapyCareNow is a <strong>mental health resource and referral platform</strong>, not a covered healthcare entity under HIPAA. We do not store, transmit, or process Protected Health Information (PHI) as defined by HIPAA. We strongly encourage you to share sensitive health information only with licensed healthcare providers.
                 </p>
               </div>
             </div>
@@ -52,7 +52,6 @@ export default function PrivacyPolicy() {
             <div className="space-y-2 pl-4 border-l-2 border-teal-200">
               <p><strong>No visitor accounts:</strong> TherapyCareNow is a search tool. Visitors do not create accounts, and we do not ask for your name, email, or health information.</p>
               <p><strong>Searches:</strong> The filters you choose (county, ZIP code, specialty, insurance, employer) are used only to run your search and are not saved.</p>
-              <p><strong>Assistant interactions:</strong> Messages sent to the assistant are processed in real time and are <strong>not stored</strong> after the session ends. No conversation history is retained on our servers.</p>
             </div>
           </section>
 
@@ -103,7 +102,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="text-xl font-semibold text-slate-900 mb-3">9. Changes to This Policy</h2>
-            <p>We may update this Privacy Policy periodically. We will notify registered users of material changes via email and will update the "Last updated" date at the top of this page. Continued use of the platform after changes constitutes acceptance of the updated policy.</p>
+            <p>We may update this Privacy Policy periodically. We will update the "Last updated" date at the top of this page. Continued use of the platform after changes constitutes acceptance of the updated policy.</p>
           </section>
 
           <section>

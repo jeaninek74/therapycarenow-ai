@@ -1,5 +1,5 @@
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
-import { milesBetweenZips } from "../shared/socalZips";
+import { milesBetweenZips, zipsWithinMiles } from "../shared/socalZips";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { loginUser, createSessionToken } from "./_core/auth";
 import { systemRouter } from "./_core/systemRouter";
@@ -162,11 +162,31 @@ const providerRouter = router({
       const { category, zip, offset, ...rest } = input;
       const limit = input.limit ?? 50;
       const start = offset ?? 0;
+      const matchesCategory = (p: { licenseType?: string | null }) => !category || getProviderCategory(p.licenseType ?? '') === category;
       // Category and distance are computed after the query, so fetch extra rows before filtering and sorting.
-      const results = await searchProviders({ ...rest, stateCode: SERVICE_STATE_CODE, ...(category || zip ? { limit: 20000, offset: 0 } : { limit, offset: start }) });
+      const fetchMatching = async (zipCodes?: string[]) =>
+        (await searchProviders({ ...rest, stateCode: SERVICE_STATE_CODE, zipCodes, ...(category || zip ? { limit: 20000, offset: 0 } : { limit, offset: start }) })).filter(matchesCategory);
+      let results: Awaited<ReturnType<typeof fetchMatching>> | undefined;
+      let nearby: Awaited<ReturnType<typeof fetchMatching>> = [];
+      if (zip) {
+        // Search outward from the ZIP so the row cap can't drop the nearest providers.
+        for (const miles of [2, 5, 10, 25, 50]) {
+          const zipCodes = zipsWithinMiles(zip, miles);
+          if (!zipCodes.length) continue;
+          nearby = await fetchMatching(zipCodes);
+          if (nearby.length >= start + limit) {
+            results = nearby;
+            break;
+          }
+        }
+      }
+      if (!results) {
+        // Everyone within 50 miles is in `nearby`; the capped region-wide rows only add farther providers.
+        const nearbyIds = new Set(nearby.map(p => p.id));
+        results = [...nearby, ...(await fetchMatching()).filter(p => !nearbyIds.has(p.id))];
+      }
       const distance = (p: { zipCode?: string | null }) => (zip ? milesBetweenZips(zip, p.zipCode) ?? 1e9 : 0);
       return results
-        .filter(p => !category || getProviderCategory(p.licenseType ?? '') === category)
         .sort((a, b) => distance(a) - distance(b))
         .slice(category || zip ? start : 0, (category || zip ? start : 0) + limit)
         .map(p => ({ ...p, category: category ?? getProviderCategory(p.licenseType ?? '') }));
