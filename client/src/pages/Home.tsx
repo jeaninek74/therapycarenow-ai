@@ -91,7 +91,7 @@ export default function Home() {
             <div id="demo-video" className="scroll-mt-20">
               <h2 className="text-xl font-bold text-foreground mb-2">Watch a quick demo</h2>
               <p className="text-sm text-muted-foreground mb-4">
-                A walkthrough of searching Southern California providers by insurance and ZIP code, group therapy, veterans, Medi-Cal and hospital programs, Employee Assistance Programs, and free and low-cost help.
+                A narrated walkthrough of searching Southern California providers by ZIP code, insurance, county, and city, plus group therapy, veterans, Medi-Cal and hospital programs, Employee Assistance Programs, Find Care by Insurance, and free and low-cost help.
               </p>
               <div className="rounded-2xl overflow-hidden shadow-xl border border-border">
                 <video
