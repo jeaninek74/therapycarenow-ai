@@ -136,6 +136,7 @@ export default function FindTherapist() {
     const params = new URLSearchParams(window.location.search);
     params.delete("insurance");
     params.delete("county");
+    params.delete("specialty");
     const query = params.toString();
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
   }

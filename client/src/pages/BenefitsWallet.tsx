@@ -21,7 +21,7 @@ export default function BenefitsWallet() {
   const directory = knownPlan ? INSURER_DIRECTORIES[knownPlan] : undefined;
   const { data: insuranceNetworks } = trpc.providers.getInsuranceOptions.useQuery();
   const matchedPlans = (insuranceNetworks ?? []).map((p) => p.name);
-  const hasMatches = !!knownPlan && matchedPlans.includes(knownPlan);
+  const matchedPlan = knownPlan && matchedPlans.find((p) => p.toLowerCase().includes(knownPlan.toLowerCase()));
 
   return (
     <div className="min-h-screen bg-background">
@@ -53,9 +53,9 @@ export default function BenefitsWallet() {
           </datalist>
           {knownPlan && (
             <div className="flex flex-col gap-2 mt-4 text-sm">
-              {hasMatches ? (
+              {matchedPlan ? (
               <Link
-                href={`/find-therapist?insurance=${encodeURIComponent(knownPlan)}`}
+                href={`/find-therapist?insurance=${encodeURIComponent(matchedPlan)}`}
                 className="inline-flex items-center justify-center bg-primary text-primary-foreground font-semibold rounded-xl px-6 py-3 hover:opacity-90"
               >
                 Show clinicians listed under {knownPlan}
