@@ -12,8 +12,6 @@ import NavBar from "@/components/NavBar";
 import CountyPicker from "@/components/CountyPicker";
 import { SERVICE_REGION_NAME, SOCAL_COUNTIES, getSoCalCounty } from "@shared/region";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 
 type Category = "Therapist" | "Psychiatrist" | "Psychologist";
 
@@ -57,31 +55,22 @@ const CATEGORY_META: Record<Category, {
 
 const CATEGORIES: Category[] = ["Therapist", "Psychiatrist", "Psychologist"];
 
-const SPECIALTIES = [
-  { value: "anxiety", label: "Anxiety" },
-  { value: "depression", label: "Depression" },
-  { value: "trauma", label: "Trauma / PTSD" },
-  { value: "ptsd", label: "PTSD" },
-  { value: "grief", label: "Grief & Loss" },
-  { value: "couples", label: "Couples Therapy" },
-  { value: "family", label: "Family Therapy" },
-  { value: "addiction", label: "Addiction" },
-  { value: "bipolar", label: "Bipolar Disorder" },
-  { value: "ocd", label: "OCD" },
-  { value: "adhd", label: "ADHD" },
-  { value: "eating_disorders", label: "Eating Disorders" },
-  { value: "lgbtq", label: "LGBTQ+" },
-  { value: "child_adolescent", label: "Child & Adolescent" },
-  { value: "veterans", label: "Veterans" },
-  { value: "workplace_stress", label: "Workplace Stress" },
-];
-
-const COST_OPTIONS = [
-  { value: "free", label: "Free" },
-  { value: "sliding_scale", label: "Sliding Scale" },
-  { value: "insurance", label: "Insurance Accepted" },
-  { value: "self_pay", label: "Self-Pay" },
-];
+// Specialties the NPI registry records through each clinician's taxonomy; other topics (e.g. trauma) aren't published there.
+const SPECIALTIES: Record<Category, { value: string; label: string }[]> = {
+  Therapist: [
+    { value: "addiction", label: "Addiction & Substance Use" },
+    { value: "family", label: "Marriage, Couples & Family" },
+  ],
+  Psychiatrist: [
+    { value: "addiction", label: "Addiction" },
+    { value: "child_adolescent", label: "Child & Adolescent" },
+  ],
+  Psychologist: [
+    { value: "addiction", label: "Addiction" },
+    { value: "child_adolescent", label: "Child & Adolescent" },
+    { value: "family", label: "Couples & Family" },
+  ],
+};
 
 export default function FindTherapist() {
   const [activeCategory, setActiveCategory] = useState<Category>("Therapist");
@@ -90,10 +79,8 @@ export default function FindTherapist() {
   const [zip, setZip] = useState("");
   const userZip = /^\d{5}$/.test(zip) ? zip : undefined;
   const [city, setCity] = useState<string | undefined>(undefined);
-  const [telehealth, setTelehealth] = useState<boolean | undefined>(undefined);
   const [specialty, setSpecialty] = useState<string | undefined>(undefined);
   const [insurance, setInsurance] = useState<string | undefined>(undefined);
-  const [costTag, setCostTag] = useState<"free" | "sliding_scale" | "insurance" | "self_pay" | undefined>(undefined);
   const [showFilters, setShowFilters] = useState(false);
   const [limit, setLimit] = useState(50);
 
@@ -114,16 +101,21 @@ export default function FindTherapist() {
     if (countyParam && getSoCalCounty(countyParam)) setCounty(countyParam);
     const insuranceParam = params.get("insurance");
     if (insuranceParam && INSURANCE_OPTIONS.includes(insuranceParam)) setInsurance(insuranceParam);
+    const specialtyParam = params.get("specialty");
+    const specialtyCategory = catParam && CATEGORIES.includes(catParam) ? catParam : "Therapist";
+    if (specialtyParam && SPECIALTIES[specialtyCategory].some((s) => s.value === specialtyParam)) setSpecialty(specialtyParam);
   }, []);
+
+  const { data: insuranceNetworks } = trpc.providers.getInsuranceOptions.useQuery();
+  const categoryCountKey = ({ Therapist: "therapists", Psychiatrist: "psychiatrists", Psychologist: "psychologists" } as const)[activeCategory];
+  const insurancePlans = (insuranceNetworks ?? []).filter((p) => p[categoryCountKey] > 0).map((p) => p.name);
 
   const { data: searchData, isLoading } = trpc.providers.searchByCategory.useQuery({
     category: activeCategory,
     county,
     city,
-    telehealth,
     specialty,
     insurance,
-    costTag,
     zip: userZip,
     limit,
   });
@@ -138,10 +130,8 @@ export default function FindTherapist() {
     setCityInput("");
     setCity(undefined);
     setZip("");
-    setTelehealth(undefined);
     setSpecialty(undefined);
     setInsurance(undefined);
-    setCostTag(undefined);
     setLimit(50);
     const params = new URLSearchParams(window.location.search);
     params.delete("insurance");
@@ -150,7 +140,7 @@ export default function FindTherapist() {
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
   }
 
-  const hasFilters = !!(county || city || zip || telehealth || specialty || insurance || costTag);
+  const hasFilters = !!(county || city || zip || specialty || insurance);
 
   return (
     <div className="min-h-screen bg-background">
@@ -172,7 +162,11 @@ export default function FindTherapist() {
                 return (
                   <button
                     key={cat}
-                    onClick={() => { setActiveCategory(cat); setLimit(50); }}
+                    onClick={() => {
+                      setActiveCategory(cat);
+                      setLimit(50);
+                      if (specialty && !SPECIALTIES[cat].some((s) => s.value === specialty)) setSpecialty(undefined);
+                    }}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all border-2 ${
                       isActive
                         ? `${m.bg} ${m.color} border-current`
@@ -246,25 +240,12 @@ export default function FindTherapist() {
                     <SelectValue placeholder="Any specialty" />
                   </SelectTrigger>
                   <SelectContent>
-                    {SPECIALTIES.map((s) => (
+                    {SPECIALTIES[activeCategory].map((s) => (
                       <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-
-            {/* Telehealth toggle */}
-            <div className="flex items-center gap-3 mb-4">
-              <Switch
-                id="telehealth"
-                checked={telehealth === true}
-                onCheckedChange={(v) => setTelehealth(v ? true : undefined)}
-              />
-              <Label htmlFor="telehealth" className="text-sm font-medium text-foreground cursor-pointer">
-                <Video className="w-4 h-4 inline mr-1" />
-                Telehealth only
-              </Label>
             </div>
 
             {/* Advanced filters toggle */}
@@ -296,25 +277,16 @@ export default function FindTherapist() {
                       <SelectValue placeholder="Any insurance" />
                     </SelectTrigger>
                     <SelectContent>
-                      {INSURANCE_OPTIONS.map((ins) => (
+                      {insurancePlans.map((ins) => (
                         <SelectItem key={ins} value={ins}>{ins}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Cost</label>
-                  <Select value={costTag ?? ""} onValueChange={(v) => setCostTag((v || undefined) as any)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Any cost" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {COST_OPTIONS.map((c) => (
-                        <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                <p className="text-sm text-muted-foreground self-end">
+                  The public registries don't list fees. For free or sliding-scale care, see{" "}
+                  <a href="/free-resources" className="text-primary hover:underline">Free and Low-Cost Help</a>.
+                </p>
               </div>
             )}
           </div>

@@ -19,6 +19,9 @@ export default function BenefitsWallet() {
 
   const knownPlan = INSURANCE_OPTIONS.find((o) => o.toLowerCase() === insurance.trim().toLowerCase());
   const directory = knownPlan ? INSURER_DIRECTORIES[knownPlan] : undefined;
+  const { data: insuranceNetworks } = trpc.providers.getInsuranceOptions.useQuery();
+  const matchedPlans = (insuranceNetworks ?? []).map((p) => p.name);
+  const hasMatches = !!knownPlan && matchedPlans.includes(knownPlan);
 
   return (
     <div className="min-h-screen bg-background">
@@ -50,12 +53,19 @@ export default function BenefitsWallet() {
           </datalist>
           {knownPlan && (
             <div className="flex flex-col gap-2 mt-4 text-sm">
+              {hasMatches ? (
               <Link
                 href={`/find-therapist?insurance=${encodeURIComponent(knownPlan)}`}
                 className="inline-flex items-center justify-center bg-primary text-primary-foreground font-semibold rounded-xl px-6 py-3 hover:opacity-90"
               >
                 Show clinicians listed under {knownPlan}
               </Link>
+              ) : (
+                <p className="text-muted-foreground">
+                  {knownPlan}'s directory isn't public, so we can't list its clinicians here yet.
+                  {directory ? " Use the plan's own directory below, or call the member services number on your card." : " Call the member services number on your insurance card to find clinicians in your plan."}
+                </p>
+              )}
               {directory && (
                 <a href={directory.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   Search {directory.label}'s own directory →

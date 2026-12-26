@@ -194,7 +194,7 @@ export default function TherapistDirectory() {
               <div className="mt-10 p-6 bg-primary/5 border border-primary/20 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
                   <h3 className="font-semibold text-foreground mb-1">Looking for something specific?</h3>
-                  <p className="text-sm text-muted-foreground">Use advanced search to filter by specialty, insurance, telehealth, and more.</p>
+                  <p className="text-sm text-muted-foreground">Use advanced search to filter by ZIP code, specialty, insurance, and more.</p>
                 </div>
                 <Link
                   href={`/find-therapist?category=${activeCategory}`}
