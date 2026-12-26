@@ -21,6 +21,7 @@ import {
   getProviderCountByState,
   getCitiesByState,
   getProviderCategoryCounts,
+  getInsuranceNetworkCounts,
   getProviderCountByStateAndCategory,
   getCitiesByStateAndCategory,
   getProviderCategory,
@@ -130,6 +131,10 @@ const providerRouter = router({
   // Category-aware endpoints
   getCategoryCounts: publicProcedure.query(async () => {
     return getProviderCategoryCounts();
+  }),
+
+  getInsuranceOptions: publicProcedure.query(async () => {
+    return getInsuranceNetworkCounts();
   }),
 
   getStateDirectoryByCategory: publicProcedure.query(async () => {

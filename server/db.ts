@@ -835,3 +835,31 @@ export async function getCityStats(stateCode: string, city: string) {
   }
   return { therapists, psychiatrists, psychologists, total: therapists + psychiatrists + psychologists, cityDisplay };
 }
+
+let insuranceNetworkCache: { at: number; rows: { name: string; therapists: number; psychiatrists: number; psychologists: number }[] } | null = null;
+
+/** Insurance plans that public directories have matched to at least one active clinician, with counts per category. */
+export async function getInsuranceNetworkCounts() {
+  if (insuranceNetworkCache && Date.now() - insuranceNetworkCache.at < 10 * 60 * 1000) return insuranceNetworkCache.rows;
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db
+    .select({ name: providerInsurance.insuranceName, licenseType: providers.licenseType, count: sql<number>`count(distinct ${providers.id})` })
+    .from(providerInsurance)
+    .innerJoin(providers, eq(providers.id, providerInsurance.providerId))
+    .where(eq(providers.isActive, true))
+    .groupBy(providerInsurance.insuranceName, providers.licenseType);
+  const byName = new Map<string, { name: string; therapists: number; psychiatrists: number; psychologists: number }>();
+  for (const row of rows) {
+    const entry = byName.get(row.name) ?? { name: row.name, therapists: 0, psychiatrists: 0, psychologists: 0 };
+    const cat = getProviderCategory(row.licenseType ?? "");
+    const n = Number(row.count);
+    if (cat === "Psychiatrist") entry.psychiatrists += n;
+    else if (cat === "Psychologist") entry.psychologists += n;
+    else entry.therapists += n;
+    byName.set(row.name, entry);
+  }
+  const result = Array.from(byName.values()).sort((a, b) => a.name.localeCompare(b.name));
+  insuranceNetworkCache = { at: Date.now(), rows: result };
+  return result;
+}

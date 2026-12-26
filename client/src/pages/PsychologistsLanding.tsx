@@ -48,7 +48,7 @@ export default function PsychologistsLanding() {
                 Find a <span className="text-[oklch(0.45_0.18_280)]">Psychologist</span> near you
               </h1>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                Psychologists hold doctoral degrees (PhD or PsyD) and specialize in psychological assessment, testing, and advanced psychotherapy. Browse verified psychologists in every Southern California county and city — searchable by specialty, insurance, and telehealth availability.
+                Psychologists hold doctoral degrees (PhD or PsyD) and specialize in psychological assessment, testing, and advanced psychotherapy. Browse verified psychologists in every Southern California county and city — searchable by ZIP code, specialty, and insurance.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
@@ -264,7 +264,7 @@ export default function PsychologistsLanding() {
           <Brain className="w-12 h-12 text-[oklch(0.55_0.18_280)] mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-foreground mb-3">Ready to find a psychologist?</h2>
           <p className="text-muted-foreground mb-6">
-            Search {categoryCounts ? `${categoryCounts.psychologists.toLocaleString()}+ ` : ""}verified psychologists across Southern California. Filter by insurance, telehealth, and specialty.
+            Search {categoryCounts ? `${categoryCounts.psychologists.toLocaleString()}+ ` : ""}verified psychologists across Southern California. Filter by ZIP code, insurance, and specialty.
           </p>
           <Link
             href="/find-therapist?category=Psychologist"

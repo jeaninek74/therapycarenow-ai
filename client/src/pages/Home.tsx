@@ -348,7 +348,7 @@ export default function Home() {
           <Step
             number="2"
             title="Search by county and city"
-            description="Browse verified providers across Southern California. Filter by insurance, telehealth, specialty, and availability."
+            description="Browse verified providers across Southern California. Filter by ZIP code, insurance, specialty, and cost."
           />
           <Step
             number="3"
@@ -568,6 +568,7 @@ function InteractiveDemo() {
     { label: "Psychologist", icon: "📋", desc: "Testing & assessment" },
   ];
   const concerns = ["Anxiety", "Depression", "Trauma / PTSD", "ADHD", "Relationship issues", "Grief & loss"];
+  const concernSpecialty = selectedConcern === "Relationship issues" && selectedType !== "Psychiatrist" ? "family" : undefined;
   const reset = () => { setStep(0); setSelectedType(null); setSelectedState(null); setSelectedConcern(null); };
 
   return (
@@ -629,13 +630,17 @@ function InteractiveDemo() {
             <h3 className="text-xl font-bold text-foreground mb-2">Your personalized results are ready</h3>
             <p className="text-muted-foreground text-sm mb-2">
               We found <span className="font-semibold text-foreground">{selectedType}s</span> in{" "}
-              <span className="font-semibold text-foreground">{SOCAL_COUNTIES.find((c) => c.slug === selectedState)?.name}</span> who specialize in{" "}
-              <span className="font-semibold text-foreground">{selectedConcern}</span>.
+              <span className="font-semibold text-foreground">{SOCAL_COUNTIES.find((c) => c.slug === selectedState)?.name}</span>.
             </p>
+            {!concernSpecialty && (
+              <p className="text-xs text-muted-foreground mb-2">
+                The public NPI registry doesn't record {selectedConcern?.toLowerCase()} as a specialty, so call a clinician to ask whether they treat it.
+              </p>
+            )}
             <p className="text-xs text-muted-foreground mb-6">Click below to search real provider listings.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link
-                href={`/find-therapist?category=${encodeURIComponent(selectedType ?? '')}&county=${encodeURIComponent(selectedState ?? '')}&concern=${encodeURIComponent(selectedConcern ?? '')}`}
+                href={`/find-therapist?category=${encodeURIComponent(selectedType ?? '')}&county=${encodeURIComponent(selectedState ?? '')}${concernSpecialty ? `&specialty=${concernSpecialty}` : ''}`}
                 className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-semibold rounded-xl px-6 py-3 hover:opacity-90 transition-all"
               >
                 <Search className="w-4 h-4" />

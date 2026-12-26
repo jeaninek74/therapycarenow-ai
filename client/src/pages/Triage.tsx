@@ -160,8 +160,6 @@ function getRecommendation(state: TriageState) {
         : state.providerType === "psychologist"
         ? "Psychologist"
         : "Therapist";
-    const insuranceFilter =
-      state.hasInsurance === "no" ? "&cost=sliding_scale" : state.hasInsurance === "eap" ? "&cost=eap" : "";
     return {
       title: "Great — let's find your match",
       description: "Browse providers filtered to your needs. You can refine by location, specialty, and insurance.",
@@ -169,7 +167,7 @@ function getRecommendation(state: TriageState) {
         {
           label: `Search ${category}s`,
           description: "Full directory with filters",
-          href: `/find-therapist?category=${category}${insuranceFilter}`,
+          href: `/find-therapist?category=${category}`,
           variant: "default" as const,
           icon: Search,
           external: false,
