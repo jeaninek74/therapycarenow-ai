@@ -5,7 +5,6 @@ import { loginUser, createSessionToken } from "./_core/auth";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { moderateInput, getSupportAssistantResponse } from "./aiGuardrails";
 import { searchLiveProviders } from "./liveProviderSearch";
 import { SERVICE_STATE_CODE } from "@shared/region";
 import {
@@ -208,81 +207,6 @@ const benefitsRouter = router({
     }),
 });
 
-// - AI Assistant Router -
-
-const aiRouter = router({
-  chat: publicProcedure
-    .input(
-      z.object({
-        message: z.string().min(1).max(1000),
-        stateCode: z.string().length(2).optional(),
-        county: z.string().optional(),
-        insuranceCarrier: z.string().optional(),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
-      // Rate limiting: 20 AI requests per 10 minutes per IP
-      const ip = ctx.req.headers["x-forwarded-for"] as string || "unknown";
-      const rateLimitKey = `ai:${ip}`;
-      if (!checkRateLimit(rateLimitKey, 20, 10 * 60 * 1000)) {
-        throw new Error("Too many requests. Please wait a moment.");
-      }
-
-      // Step 1: Moderation ALWAYS runs first
-      const modResult = await moderateInput(input.message);
-
-      // Step 2: If moderation flags risk → Crisis Mode, block AI
-      if (modResult.triggersCrisisMode) {
-        // Notify owner — HIPAA-safe: no raw user message stored or transmitted
-        notifyOwner({
-          title: "🚨 TherapyCareNow: Crisis Mode Activated via AI Moderation",
-          content: [
-            "A user's AI assistant input was flagged by the OpenAI moderation gateway.",
-            `Trigger: AI moderation (content flagged as high-risk)`,
-            `State: ${input.stateCode ?? "Not provided"}`,
-            `Risk Level: EMERGENCY`,
-            `Time (UTC): ${new Date().toISOString()}`,
-            "",
-            "The AI assistant was blocked. No clinical advice was provided.",
-            "User has been redirected to Crisis Mode with 911/988 resources.",
-            "No personal health information or message content is included in this alert.",
-          ].join("\n"),
-        }).catch((err) => safeLog.warn("[Notification] Crisis moderation notify failed:", err));
-
-        return {
-          content: null,
-          crisisMode: true,
-          blocked: true,
-          blockReason: "Safety concern detected. Please use crisis resources.",
-        };
-      }
-
-      // Step 2b: If moderation flagged but not crisis (e.g., service failure fallback), block AI
-      if (modResult.flagged && !modResult.safe) {
-        return {
-          content: "I'm unable to process that right now. Please use the search tools to find resources, or call 988 if you need immediate support.",
-          crisisMode: false,
-          blocked: true,
-          blockReason: "Moderation could not verify safety. AI response withheld.",
-        };
-      }
-
-      // Step 3: AI response (only if moderation passed)
-      const aiResponse = await getSupportAssistantResponse(input.message, {
-        stateCode: input.stateCode,
-        county: input.county,
-        insuranceCarrier: input.insuranceCarrier,
-      });
-
-      return {
-        content: aiResponse.content,
-        crisisMode: false,
-        blocked: aiResponse.blocked,
-        blockReason: aiResponse.blockReason,
-      };
-    }),
-});
-
 // - State Compliance Router -
 
 const complianceRouter = router({
@@ -399,7 +323,6 @@ export const appRouter = router({
   freeResources: freeResourcesRouter,
   providers: providerRouter,
   benefits: benefitsRouter,
-  ai: aiRouter,
   compliance: complianceRouter,
   admin: adminRouter,
 });

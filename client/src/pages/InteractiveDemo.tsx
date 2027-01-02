@@ -364,39 +364,6 @@ function BenefitsVisual({ content }: { content: any }) {
   );
 }
 
-function ChatVisual({ content }: { content: any }) {
-  const [visibleCount, setVisibleCount] = useState(1);
-  
-  useEffect(() => {
-    if (visibleCount < content.messages.length) {
-      const timer = setTimeout(() => setVisibleCount(v => v + 1), 1200);
-      return () => clearTimeout(timer);
-    }
-  }, [visibleCount, content.messages.length]);
-  
-  return (
-    <div className="space-y-2 max-h-64 overflow-y-auto">
-      {content.messages.slice(0, visibleCount).map((m: any, i: number) => (
-        <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-          <div className={`max-w-[85%] rounded-xl p-2.5 text-xs leading-relaxed ${
-            m.role === 'user'
-              ? 'bg-white/20 text-white rounded-br-sm'
-              : 'bg-white/10 text-white/90 rounded-bl-sm'
-          }`}>
-            {m.text.split('\n').map((line: string, j: number) => (
-              <p key={j} className={line.startsWith('**') ? 'font-semibold' : ''}>
-                {line.replace(/\*\*/g, '')}
-              </p>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-
-
 function SecurityVisual({ content }: { content: any }) {
   return (
     <div className="space-y-1.5">
@@ -421,7 +388,6 @@ function StepVisual({ step }: { step: typeof DEMO_STEPS[0] }) {
     case "profile": return <ProfileVisual content={content} />;
     case "directory": return <DirectoryVisual content={content} />;
     case "benefits": return <BenefitsVisual content={content} />;
-    case "chat": return <ChatVisual content={content} />;
     case "security": return <SecurityVisual content={content} />;
     default: return null;
   }
@@ -470,7 +436,7 @@ export default function InteractiveDemo() {
             See TherapyCareNow in Action
           </h1>
           <p className="text-white/70 text-lg max-w-2xl mx-auto mb-6">
-            Explore every feature of the platform — from finding a therapist to benefits, AI assistance, and security — in this guided walkthrough.
+            Explore every feature of the platform — from finding a therapist to benefits and privacy — in this guided walkthrough.
           </p>
           <div className="flex items-center justify-center gap-3">
             <Button
