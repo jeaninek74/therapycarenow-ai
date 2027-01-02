@@ -26,11 +26,6 @@ vi.mock("./db", () => ({
   bulkImportProviders: vi.fn().mockResolvedValue({ inserted: 0, errors: [] }),
 }));
 
-vi.mock("./aiGuardrails", () => ({
-  moderateContent: vi.fn().mockResolvedValue({ flagged: false, categories: {} }),
-  generateSupportResponse: vi.fn().mockResolvedValue({ content: "Test response", blocked: false }),
-}));
-
 function makeCtx(user?: TrpcContext["user"]): TrpcContext {
   return {
     user: user ?? null,
